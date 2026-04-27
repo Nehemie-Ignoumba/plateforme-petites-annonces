@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer une annonce - Leboncoin Gabon{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fa-solid fa-triangle-exclamation me-2"></i>Confirmation de suppression</h4>
+            </div>
+            <div class="card-body p-4 text-center">
+                <h5 class="card-title">Êtes-vous sûr de vouloir supprimer cette annonce ?</h5>
+                <p class="card-text text-muted"><strong>"{{ object.titre }}"</strong></p>
+                <p class="text-danger small">Cette action est irréversible.</p>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <a href="{% url 'annonces:detail' object.pk %}" class="btn btn-secondary me-2">Annuler</a>
+                    <button type="submit" class="btn btn-danger fw-bold"><i class="fa-solid fa-trash me-2"></i>Confirmer la suppression</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

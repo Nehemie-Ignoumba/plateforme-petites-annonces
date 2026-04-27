@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Contacter {{ annonce.auteur.username }} - Leboncoin Gabon{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white p-3">
+                <h5 class="mb-0"><i class="fa-solid fa-paper-plane me-2"></i>Contacter le vendeur</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center bg-light p-3 rounded mb-4 border">
+                    {% if annonce.images.exists %}
+                        <img src="{{ annonce.images.first.image.url }}" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;" alt="{{ annonce.titre }}">
+                    {% else %}
+                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center me-3 text-white" style="width: 60px; height: 60px;">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <h6 class="mb-1 fw-bold">{{ annonce.titre }}</h6>
+                        <p class="mb-0 text-primary fw-bold">{{ annonce.prix }} FCFA</p>
+                    </div>
+                </div>
+
+                <p class="text-muted mb-3">Envoyez votre premier message à <strong>{{ annonce.auteur.username }}</strong>. Restez courtois et prudent lors de vos échanges.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="contenu" class="form-label fw-bold">Votre message *</label>
+                        <textarea name="contenu" id="contenu" class="form-control" rows="5" placeholder="Bonjour, votre annonce m'intéresse. L'article est-il toujours disponible ?" required></textarea>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'annonces:detail' annonce.pk %}" class="btn btn-outline-secondary px-4 me-md-2">Annuler</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">Démarrer la discussion</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

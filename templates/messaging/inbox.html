@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Ma Messagerie - Leboncoin Gabon{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white p-3">
+                <h4 class="mb-0"><i class="fa-solid fa-inbox me-2"></i>Boîte de réception</h4>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for conversation in conversations %}
+                        <a href="{% url 'messaging:conversation' conversation.pk %}" class="list-group-item list-group-item-action p-3 p-md-4 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
+                            <div class="d-flex align-items-center mb-3 mb-md-0 w-100">
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                                    {% if user == conversation.acheteur %}
+                                        <i class="fa-solid fa-user text-secondary"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-user-tag text-primary"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold">
+                                        {% if user == conversation.acheteur %}
+                                            Discussion avec {{ conversation.vendeur.username }}
+                                        {% else %}
+                                            Client intéressé : {{ conversation.acheteur.username }}
+                                        {% endif %}
+                                    </h6>
+                                    <p class="mb-0 small text-muted"><i class="fa-solid fa-tag me-1"></i>Annonce : {{ conversation.annonce.titre }}</p>
+                                    
+                                    {% with dernier=conversation.messages.last %}
+                                        {% if dernier %}
+                                            <p class="mb-0 mt-1 small text-truncate" style="max-width: 350px;">
+                                                {% if dernier.expediteur == user %}Vous : {% else %}<strong>{{ dernier.expediteur.username }} : </strong>{% endif %}
+                                                {{ dernier.contenu }}
+                                            </p>
+                                        {% endif %}
+                                    {% endwith %}
+                                </div>
+                            </div>
+                            <div class="text-start text-md-end w-100 w-md-auto ms-0 ms-md-auto ps-5 ps-md-0">
+                                <span class="badge bg-secondary rounded-pill mb-2">{{ conversation.date_derniere_activite|date:"d M H:i" }}</span>
+                                {% if conversation.messages.last.expediteur != user and not conversation.messages.last.lu %}
+                                    <div><span class="badge bg-danger rounded-pill">Nouveau</span></div>
+                                {% endif %}
+                            </div>
+                        </a>
+                    {% empty %}
+                        <div class="p-5 text-center">
+                            <i class="fa-solid fa-envelope-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Votre boîte de réception est vide.</h5>
+                            <p class="text-muted small">Vous n'avez échangé aucun message pour le moment.</p>
+                        </div>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

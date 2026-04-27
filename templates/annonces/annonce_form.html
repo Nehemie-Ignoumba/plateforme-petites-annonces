@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Modifier{% else %}Créer{% endif %} une annonce - Leboncoin Gabon{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white p-3">
+                <h4 class="mb-0"><i class="fa-solid fa-pen-to-square me-2"></i>{% if object %}Modifier{% else %}Déposer{% endif %} une annonce</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="d-flex justify-content-end mt-4">
+                        <a href="{% if object %}{% url 'annonces:detail' object.pk %}{% else %}{% url 'annonces:home' %}{% endif %}" class="btn btn-secondary me-2">Annuler</a>
+                        <button type="submit" class="btn btn-primary fw-bold">{% if object %}Mettre à jour{% else %}Publier{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

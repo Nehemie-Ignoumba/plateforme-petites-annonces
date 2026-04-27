@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ annonce.titre }} - Leboncoin Gabon{% endblock %}
+
+{% block content %}
+<style>
+    @media print {
+        /* Masquer la navbar, le footer, la colonne de droite, et tous les boutons */
+        nav, footer, .col-lg-4, .btn {
+            display: none !important;
+        }
+        /* Élargir la colonne principale */
+        .col-lg-8 {
+            width: 100% !important;
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+        /* Retirer les styles de fond et bordures inutiles */
+        body {
+            background-color: white !important;
+        }
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+<div class="row mt-4 mb-5">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            {% if annonce.images.exists %}
+                <img src="{{ annonce.images.first.image.url }}" class="card-img-top img-fluid rounded-top" alt="{{ annonce.titre }}" style="max-height: 500px; object-fit: contain; background: #e9ecef;">
+            {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center text-white rounded-top" style="height: 400px;">
+                    <i class="fa-solid fa-image fa-5x"></i>
+                </div>
+            {% endif %}
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h2 class="card-title mb-0 fw-bold">{{ annonce.titre }}</h2>
+                    <h3 class="text-primary fw-bold mb-0 text-nowrap">{{ annonce.prix }} FCFA</h3>
+                </div>
+                
+                <p class="text-muted mb-4 border-bottom pb-3">
+                    <i class="fa-solid fa-calendar me-1"></i> Publiée le {{ annonce.date_creation|date:"d M Y à H:i" }} | 
+                    <i class="{{ annonce.categorie.icone }} me-1"></i> {{ annonce.categorie.nom }}
+                </p>
+
+                <h5 class="fw-bold mb-3">Description</h5>
+                <p class="card-text" style="white-space: pre-line;">{{ annonce.description }}</p>
+                
+                <hr class="my-4">
+                
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-location-dot bg-light p-3 rounded-circle text-primary fs-4 me-3"></i>
+                    <div>
+                        <h6 class="fw-bold mb-0">Localisation</h6>
+                        <p class="mb-0 text-muted">{{ annonce.get_province_display }} - {{ annonce.ville_ou_quartier }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4 text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                    {{ annonce.auteur.username|make_list|first|upper }}
+                </div>
+                <h4 class="fw-bold">{{ annonce.auteur.username }}</h4>
+                <p class="text-muted mb-4">Membre depuis {{ annonce.auteur.date_joined|date:"M Y" }}</p>
+                
+                {% if user.is_authenticated and user != annonce.auteur %}
+                    <a href="{% url 'messaging:send_message' annonce.pk %}" class="btn btn-primary w-100 fw-bold mb-2"><i class="fa-solid fa-envelope me-2"></i>Contacter</a>
+                    <form method="post" action="{% url 'annonces:toggle_favori' annonce.pk %}">
+                        {% csrf_token %}
+                        {% if is_favori %}
+                            <button type="submit" class="btn btn-outline-danger w-100 fw-bold"><i class="fa-solid fa-heart me-2"></i>Retirer des favoris</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-outline-secondary w-100 fw-bold"><i class="fa-regular fa-heart me-2"></i>Ajouter aux favoris</button>
+                        {% endif %}
+                    </form>
+                {% elif user == annonce.auteur %}
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'annonces:update' annonce.pk %}" class="btn btn-outline-primary"><i class="fa-solid fa-pen me-2"></i>Modifier</a>
+                        <a href="{% url 'annonces:delete' annonce.pk %}" class="btn btn-outline-danger"><i class="fa-solid fa-trash me-2"></i>Supprimer</a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary w-100">Connectez-vous pour contacter</a>
+                {% endif %}
+                
+                <hr class="my-4">
+                <button onclick="window.print()" class="btn btn-outline-dark w-100 fw-bold"><i class="fa-solid fa-print me-2"></i>Imprimer l'annonce</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

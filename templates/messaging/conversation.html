@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Conversation - Leboncoin Gabon{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-8">
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a href="{% url 'messaging:inbox' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-2"></i>Retour à la boîte de réception</a>
+            <a href="{% url 'annonces:detail' conversation.annonce.pk %}" class="btn btn-outline-primary"><i class="fa-solid fa-eye me-2"></i>Voir l'annonce</a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white p-3 border-bottom d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                    {% if user == conversation.acheteur %}
+                        {{ conversation.vendeur.username|make_list|first|upper }}
+                    {% else %}
+                        {{ conversation.acheteur.username|make_list|first|upper }}
+                    {% endif %}
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold">
+                        {% if user == conversation.acheteur %}
+                            {{ conversation.vendeur.username }}
+                        {% else %}
+                            {{ conversation.acheteur.username }}
+                        {% endif %}
+                    </h5>
+                    <small class="text-muted">Sujet : {{ conversation.annonce.titre }} ({{ conversation.annonce.prix }} FCFA)</small>
+                </div>
+            </div>
+
+            <!-- Chat Zone -->
+            <div class="card-body p-4" style="height: 450px; overflow-y: auto; background-color: #f8f9fa; display: flex; flex-direction: column;" id="chat-box">
+                {% for message in messages %}
+                    <div class="mb-3 d-flex {% if message.expediteur == user %}justify-content-end{% else %}justify-content-start{% endif %}">
+                        <div class="p-3 rounded shadow-sm {% if message.expediteur == user %}bg-primary text-white{% else %}bg-white border{% endif %}" style="max-width: 75%;">
+                            <p class="mb-1" style="white-space: pre-wrap;">{{ message.contenu }}</p>
+                            <small class="{% if message.expediteur == user %}text-white-50{% else %}text-muted{% endif %} d-block text-end" style="font-size: 0.75rem;">
+                                {{ message.date_envoi|date:"H:i - d M" }} 
+                                {% if message.expediteur == user %}
+                                    <i class="ms-1 fa-solid {% if message.lu %}fa-check-double text-info{% else %}fa-check{% endif %}"></i>
+                                    <form method="post" action="{% url 'messaging:delete_message' message.pk %}" class="d-inline ms-2">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm p-0 text-white-50 border-0 bg-transparent hover-danger" onclick="return confirm('Voulez-vous vraiment supprimer ce message ?');" title="Supprimer">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center text-muted my-auto">
+                        <i class="fa-regular fa-comments fa-2x mb-2"></i>
+                        <p>Envoyez votre premier message pour démarrer la discussion.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Form Zone -->
+            <div class="card-footer bg-white p-3">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <textarea name="contenu" class="form-control" rows="2" placeholder="Écrivez votre message ici..." required style="resize: none;"></textarea>
+                        <button class="btn btn-primary px-4 fw-bold" type="submit"><i class="fa-solid fa-paper-plane me-2"></i>Envoyer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-danger:hover {
+        color: #dc3545 !important;
+        opacity: 1 !important;
+    }
+</style>
+
+<script>
+    // Scroll automatically to bottom of the chat box
+    document.addEventListener("DOMContentLoaded", function() {
+        var chatBox = document.getElementById("chat-box");
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+</script>
+{% endblock %}

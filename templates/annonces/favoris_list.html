@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Mes Favoris - Leboncoin Gabon{% endblock %}
+
+{% block content %}
+<div class="row mb-4 mt-3">
+    <div class="col-12">
+        <h2 class="fw-bold"><i class="fa-solid fa-heart text-danger me-2"></i>Mes annonces favorites</h2>
+        <p class="text-muted">Retrouvez ici toutes les annonces que vous avez sauvegardées.</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for annonce in annonces %}
+    <div class="col-md-4 col-lg-3 mb-4">
+        <div class="card h-100 shadow-sm border-0 hover-lift">
+            {% if annonce.images.exists %}
+                <img src="{{ annonce.images.first.image.url }}" class="card-img-top" alt="{{ annonce.titre }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center text-white" style="height: 200px;">
+                    <i class="fa-solid fa-image fa-3x"></i>
+                </div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title text-truncate">{{ annonce.titre }}</h5>
+                <p class="card-text text-primary fw-bold fs-5">{{ annonce.prix }} FCFA</p>
+                <div class="mt-auto">
+                    <p class="text-muted small mb-1"><i class="fa-solid fa-location-dot me-1"></i>{{ annonce.get_province_display }} - {{ annonce.ville_ou_quartier }}</p>
+                    <a href="{% url 'annonces:detail' annonce.pk %}" class="btn btn-outline-primary w-100 mb-2">Voir l'annonce</a>
+                    <form method="post" action="{% url 'annonces:toggle_favori' annonce.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger w-100"><i class="fa-solid fa-trash me-2"></i>Retirer des favoris</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="fa-regular fa-heart fa-4x text-muted mb-3"></i>
+        <h3 class="text-muted">Vous n'avez aucun favori.</h3>
+        <p>Explorez les annonces et cliquez sur le cœur pour les ajouter ici.</p>
+        <a href="{% url 'annonces:home' %}" class="btn btn-primary mt-2">Découvrir les annonces</a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav aria-label="Pagination">
+    <ul class="pagination justify-content-center mt-4 mb-5">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1">&laquo;</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a></li>
+        {% endif %}
+        
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">&raquo;</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<style>
+.hover-lift { transition: transform 0.2s ease-in-out; }
+.hover-lift:hover { transform: translateY(-5px); }
+</style>
+{% endblock %}
